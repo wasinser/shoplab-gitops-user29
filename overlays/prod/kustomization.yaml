@@ -1,0 +1,33 @@
+# overlays/prod: ใช้ดูความต่างจาก dev เท่านั้น (kustomize build overlays/prod) ไม่ deploy ในคอร์ส
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop-prod
+resources:
+  - ../../base
+images:
+  - name: nginx
+    newTag: 1.26-alpine
+replicas:
+  - name: storefront
+    count: 2
+  - name: orders-api
+    count: 2
+configMapGenerator:
+  - name: shop-release
+    literals:
+      - SHOP_VERSION=v1.0
+      - STUDENT_ID=__STUDENT_ID__
+secretGenerator:
+  - name: shop-db
+    literals:
+      - POSTGRES_PASSWORD=change-me-use-external-secrets
+      - AUTHENTICATOR_PASSWORD=change-me-use-external-secrets
+patches:
+  - target: { kind: Ingress, name: shoplab }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: __STUDENT_ID__.__LAB_DOMAIN__
+      - op: replace
+        path: /spec/rules/1/host
+        value: __STUDENT_ID__-api.__LAB_DOMAIN__

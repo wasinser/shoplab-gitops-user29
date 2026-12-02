@@ -1,0 +1,26 @@
+# Traefik (มากับ k3s) รับ HTTP :80 จาก Cloudflare proxy (SSL mode = Flexible)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shoplab
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: storefront.example.invalid   # overlay แทนค่า
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: storefront, port: { number: 80 } }
+    - host: api.example.invalid          # overlay แทนค่า
+      http:
+        paths:
+          - path: /products
+            pathType: Prefix
+            backend:
+              service: { name: catalog-api, port: { number: 8080 } }
+          - path: /orders
+            pathType: Prefix
+            backend:
+              service: { name: orders-api, port: { number: 3000 } }

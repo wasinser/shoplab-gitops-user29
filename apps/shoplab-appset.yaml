@@ -1,0 +1,32 @@
+# ApplicationSet: สร้าง Application ต่อ environment จาก overlays/<env>
+# prod อยู่ใน repo เพื่อดู diff (kustomize build overlays/prod) แต่ไม่ deploy ในคอร์ส
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: shoplab
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: dev
+  template:
+    metadata:
+      name: "shoplab-{{.env}}"
+    spec:
+      project: default
+      source:
+        repoURL: __GITOPS_REPO_URL__
+        targetRevision: main
+        path: "overlays/{{.env}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "shop-{{.env}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

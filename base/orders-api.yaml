@@ -1,0 +1,46 @@
+# orders-api = PostgREST: REST API จากตาราง api.orders ใน PostgreSQL
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+spec:
+  selector:
+    app: orders-api
+  ports:
+    - port: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: postgrest/postgrest:v12.2.3
+          ports:
+            - containerPort: 3000
+          env:
+            - name: AUTHENTICATOR_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: shop-db, key: AUTHENTICATOR_PASSWORD }
+            - name: PGRST_DB_URI
+              value: postgres://authenticator:$(AUTHENTICATOR_PASSWORD)@postgres:5432/shop
+            - name: PGRST_DB_SCHEMAS
+              value: api
+            - name: PGRST_DB_ANON_ROLE
+              value: web_anon
+          readinessProbe:
+            httpGet: { path: /orders, port: 3000 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 128Mi }

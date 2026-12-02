@@ -1,0 +1,50 @@
+# storefront: หน้าร้าน (nginx) + reverse proxy ไป catalog-api / orders-api
+apiVersion: v1
+kind: Service
+metadata:
+  name: storefront
+spec:
+  selector:
+    app: storefront
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storefront
+  template:
+    metadata:
+      labels:
+        app: storefront
+    spec:
+      containers:
+        - name: storefront
+          image: nginx:1.26-alpine
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: shop-release   # SHOP_VERSION, STUDENT_ID (จาก overlay)
+          readinessProbe:
+            httpGet: { path: /version, port: 80 }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+            - name: tpl
+              mountPath: /etc/nginx/templates
+      volumes:
+        - name: html
+          configMap:
+            name: storefront-html
+        - name: tpl
+          configMap:
+            name: storefront-nginx

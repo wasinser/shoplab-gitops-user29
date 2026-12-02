@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopLab</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;color:#1a1d26;background:#f2f3f7}
+  header{background:#e06a36;color:#fff;padding:1.2rem 2rem}
+  main{padding:1.5rem 2rem;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  section{background:#fff;border-radius:12px;padding:1rem 1.25rem}
+  .badge{background:#fff3;padding:.15rem .6rem;border-radius:1rem;margin-left:.4rem;font-size:.9rem}
+  td,th{padding:.3rem .5rem;text-align:left}
+</style>
+</head>
+<body>
+<header><strong>ShopLab</strong> <span id="ver" class="badge">…</span></header>
+<main>
+  <section><h2>สินค้า (catalog-api)</h2><table id="products"></table></section>
+  <section><h2>คำสั่งซื้อ (orders-api + PostgreSQL)</h2><table id="orders"></table></section>
+</main>
+<script>
+  function rows(id, items, cols) {
+    var t = document.getElementById(id);
+    t.innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' +
+      items.map(function (it) { return '<tr>' + cols.map(function (c) { return '<td>' + it[c] + '</td>'; }).join('') + '</tr>'; }).join('');
+  }
+  fetch('/version').then(function (r) { return r.json(); }).then(function (v) {
+    document.getElementById('ver').textContent = v.student + ' · ' + v.version + ' · nginx ' + v.nginx;
+  });
+  fetch('/api/catalog/products').then(function (r) { return r.json(); }).then(function (d) { rows('products', d, ['sku', 'name', 'price']); });
+  fetch('/api/orders/orders?order=id').then(function (r) { return r.json(); }).then(function (d) { rows('orders', d, ['id', 'customer', 'item', 'amount', 'status']); });
+</script>
+</body>
+</html>
