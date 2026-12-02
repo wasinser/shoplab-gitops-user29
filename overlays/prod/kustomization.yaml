@@ -16,7 +16,7 @@ configMapGenerator:
   - name: shop-release
     literals:
       - SHOP_VERSION=v1.0
-      - STUDENT_ID=__STUDENT_ID__
+      - STUDENT_ID=user29
 secretGenerator:
   - name: shop-db
     literals:
@@ -27,7 +27,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: __STUDENT_ID__.__LAB_DOMAIN__
+        value: user29.irobiz.net
       - op: replace
         path: /spec/rules/1/host
-        value: __STUDENT_ID__-api.__LAB_DOMAIN__
+        value: user29-api.irobiz.net

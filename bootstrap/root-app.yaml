@@ -1,5 +1,5 @@
 # Root app (App of Apps): Argo CD อ่านโฟลเดอร์ apps/ ใน repo นี้
-# ขั้น 0.4 ของ Day 2 แทน __GITOPS_REPO_URL__ ด้วย URL ของ fork แล้ว kubectl apply ไฟล์นี้ในขั้น C.2
+# ขั้น 0.4 ของ Day 2 แทน https://github.com/wasinser/shoplab-gitops-user29.git ด้วย URL ของ fork แล้ว kubectl apply ไฟล์นี้ในขั้น C.2
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: __GITOPS_REPO_URL__
+    repoURL: https://github.com/wasinser/shoplab-gitops-user29.git
     targetRevision: main
     path: apps
   destination:

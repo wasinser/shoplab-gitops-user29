@@ -11,7 +11,7 @@ configMapGenerator:
   - name: shop-release
     literals:
       - SHOP_VERSION=v1.0      # Lab: เปลี่ยนเป็น v1.1
-      - STUDENT_ID=__STUDENT_ID__
+      - STUDENT_ID=user29
 secretGenerator:
   # DEV ONLY: ของจริงใช้ Sealed Secrets / External Secrets แทนการเก็บใน Git
   - name: shop-db
@@ -23,7 +23,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: __STUDENT_ID__-dev.__LAB_DOMAIN__
+        value: user29-dev.irobiz.net
       - op: replace
         path: /spec/rules/1/host
-        value: __STUDENT_ID__-dev-api.__LAB_DOMAIN__
+        value: user29-dev-api.irobiz.net
